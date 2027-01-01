@@ -20,7 +20,11 @@ the default project is active.
 SLACK_WEBHOOK_URL: '[URL]'
 ```
 
-4. Run `make deploy`.
+4. Run `make deploy`. This deploys a 2nd gen function named `gcbNotifier_r2` to
+   `us-central1`.
+
+5. If you have the older 1st gen `gcbNotifier` function, delete it once the new
+   one works. Each build is announced twice while both exist.
 
 [slack-integ]: https://slack.com/apps/manage/custom-integrations
 
