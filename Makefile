@@ -1,4 +1,4 @@
-.PHONY: deploy
+.PHONY: deploy lint
 
 deploy:
 	gcloud functions deploy gcbNotifier_r2 \
@@ -10,3 +10,7 @@ deploy:
 		--memory 256MB \
 		--timeout 10s \
 		--env-vars-file secrets.yaml
+
+lint:
+	npm ci
+	npm run lint
