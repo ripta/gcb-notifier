@@ -1,7 +1,3 @@
-
-const IncomingWebhook = require('@slack/client').IncomingWebhook;
-const SlackWebhook = new IncomingWebhook(process.env.SLACK_WEBHOOK_URL);
-
 exports.gcbNotifier = async (event, ctx, cb) => {
   const build = eventToBuildAdapter(event.data);
   const status = ['SUCCESS', 'FAILURE', 'INTERNAL_ERROR', 'TIMEOUT'];
@@ -13,9 +9,9 @@ exports.gcbNotifier = async (event, ctx, cb) => {
 
   try {
     const message = buildSlackMessage(build);
-    const result = await SlackWebhook.send(message);
+    const result = await sendSlackMessage(message);
     console.log('%s(%s): processed: %s',
-        ctx.eventType, ctx.eventId, result.text);
+        ctx.eventType, ctx.eventId, result);
   } catch (err) {
     console.log('%s(%s): error: %s', ctx.eventType, ctx.eventId, err);
   }
@@ -26,6 +22,19 @@ const eventToBuildAdapter = (data) => {
   const raw = Buffer.from(data, 'base64').toString();
   console.log(raw);
   return JSON.parse(raw);
+};
+
+const sendSlackMessage = async (message) => {
+  const response = await fetch(process.env.SLACK_WEBHOOK_URL, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(message),
+  });
+  const body = await response.text();
+  if (!response.ok) {
+    throw new Error(`webhook returned ${response.status}: ${body}`);
+  }
+  return body;
 };
 
 const buildSlackMessage = (build) => {
