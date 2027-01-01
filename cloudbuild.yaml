@@ -8,3 +8,7 @@ steps:
     name: 'node:24-bookworm-slim'
     entrypoint: npm
     args: ['run', 'lint']
+
+# The PR trigger's service account cannot write to the default logs bucket.
+options:
+  logging: CLOUD_LOGGING_ONLY
