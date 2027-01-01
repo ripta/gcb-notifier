@@ -15,7 +15,7 @@ exports.gcbNotifier = async (event, ctx, cb) => {
     const message = buildSlackMessage(build);
     const result = await SlackWebhook.send(message);
     console.log('%s(%s): processed: %s',
-        ctx.eventType, ctx.eventId, result.body);
+        ctx.eventType, ctx.eventId, result.text);
   } catch (err) {
     console.log('%s(%s): error: %s', ctx.eventType, ctx.eventId, err);
   }
