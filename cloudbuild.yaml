@@ -1,3 +1,5 @@
+# Triggers in us-central1: gcb-notifier-pr and gcb-notifier-master.
+# This only lints, and it pushes nothing. `make deploy` is run by hand.
 steps:
   - id: Install
     name: 'node:24-bookworm-slim'
@@ -9,6 +11,8 @@ steps:
     entrypoint: npm
     args: ['run', 'lint']
 
-# The PR trigger's service account cannot write to the default logs bucket.
+timeout: 600s
+
+# The PR trigger runs as pr-build, which cannot write to the default logs bucket.
 options:
   logging: CLOUD_LOGGING_ONLY
