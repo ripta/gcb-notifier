@@ -29,31 +29,25 @@ const eventToBuildAdapter = (data) => {
 };
 
 const buildSlackMessage = (build) => {
+  // Builds submitted by hand have no repository substitutions, and tag builds
+  // have no branch.
+  const substitutions = build.substitutions || {};
+  const repo = substitutions.REPO_NAME;
+  const fields = [
+    {title: 'Status', value: build.status},
+    {title: 'Repository', value: repo},
+    {title: 'Commit', value: substitutions.COMMIT_SHA},
+    {title: 'Branch', value: substitutions.BRANCH_NAME},
+  ];
+
   return {
-    text: `${build.substitutions.REPO_NAME} — build ${build.id}`,
+    text: repo ? `${repo} — build ${build.id}` : `Build ${build.id}`,
     mrkdwn: true,
     attachments: [
       {
         title: 'Build logs',
         title_link: build.logUrl,
-        fields: [
-          {
-            title: 'Status',
-            value: build.status,
-          },
-          {
-            title: 'Repository',
-            value: build.substitutions.REPO_NAME,
-          },
-          {
-            title: 'Commit',
-            value: build.substitutions.COMMIT_SHA,
-          },
-          {
-            title: 'Branch',
-            value: build.substitutions.BRANCH_NAME,
-          },
-        ],
+        fields: fields.filter((field) => field.value),
       },
     ],
   };
