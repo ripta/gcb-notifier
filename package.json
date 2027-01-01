@@ -8,5 +8,8 @@
   },
   "scripts": {
     "lint": "eslint ."
+  },
+  "dependencies": {
+    "@google-cloud/functions-framework": "^5.0.5"
   }
 }

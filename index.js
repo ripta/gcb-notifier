@@ -1,22 +1,22 @@
-exports.gcbNotifier = async (event, ctx, cb) => {
-  const build = eventToBuildAdapter(event.data);
+const functions = require('@google-cloud/functions-framework');
+
+functions.cloudEvent('gcbNotifier', async (event) => {
+  const build = eventToBuildAdapter(event.data.message.data);
   const status = ['SUCCESS', 'FAILURE', 'INTERNAL_ERROR', 'TIMEOUT'];
   if (status.indexOf(build.status) === -1) {
     console.log('%s(%s): ignoring status %s',
-        ctx.eventType, ctx.eventId, build.status);
-    return cb();
+        event.type, event.id, build.status);
+    return;
   }
 
   try {
     const message = buildSlackMessage(build);
     const result = await sendSlackMessage(message);
-    console.log('%s(%s): processed: %s',
-        ctx.eventType, ctx.eventId, result);
+    console.log('%s(%s): processed: %s', event.type, event.id, result);
   } catch (err) {
-    console.log('%s(%s): error: %s', ctx.eventType, ctx.eventId, err);
+    console.log('%s(%s): error: %s', event.type, event.id, err);
   }
-  return cb();
-};
+});
 
 const eventToBuildAdapter = (data) => {
   const raw = Buffer.from(data, 'base64').toString();
